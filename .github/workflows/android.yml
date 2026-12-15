@@ -1,0 +1,42 @@
+
+name: Gerar APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extrair projeto
+        run: |
+          mkdir projeto
+          unzip -o *.zip -d projeto
+          GRADLEW=$(find projeto -name gradlew -type f | head -n 1)
+          if [ -z "$GRADLEW" ]; then
+            echo "Não encontrei o arquivo gradlew no ZIP."
+            exit 1
+          fi
+          cd "$(dirname "$GRADLEW")"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FFMaxControl-APK
+          path: projeto/**/build/outputs/apk/debug/*.apk
