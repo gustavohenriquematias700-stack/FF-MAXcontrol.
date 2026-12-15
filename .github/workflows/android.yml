@@ -26,14 +26,21 @@ jobs:
         run: |
           mkdir projeto
           unzip -o *.zip -d projeto
-          GRADLEW=$(find projeto -name gradlew -type f | head -n 1)
-          if [ -z "$GRADLEW" ]; then
-            echo "Não encontrei o arquivo gradlew no ZIP."
+
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Compilar APK
+        run: |
+          BUILD=$(find projeto -name build.gradle -o -name build.gradle.kts | head -n 1)
+          if [ -z "$BUILD" ]; then
+            echo "Não encontrei build.gradle no ZIP."
             exit 1
           fi
-          cd "$(dirname "$GRADLEW")"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          cd "$(dirname "$BUILD")"
+          gradle assembleDebug
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
